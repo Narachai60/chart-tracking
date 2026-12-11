@@ -44,18 +44,39 @@ window.escapeHtml = function (str) {
     .replace(/'/g, '&#039;');
 };
 
-// Auto-attach CSRF token to all jQuery AJAX requests
+// Auto-attach CSRF token to same-origin jQuery AJAX requests only
 $.ajaxSetup({
-  headers: {
-    'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || ''
+  beforeSend: function (xhr, settings) {
+    if (!settings.crossDomain) {
+      const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+      if (token) xhr.setRequestHeader('X-CSRF-Token', token);
+    }
   }
 });
 
-// Global DataTable defaults (Thai)
+// Global DataTable defaults (Inline Thai — no external CDN i18n fetch)
 if ($.fn.dataTable) {
   $.extend(true, $.fn.dataTable.defaults, {
     language: {
-      url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/th.json'
+      processing: 'กำลังประมวลผล...',
+      search: 'ค้นหา:',
+      lengthMenu: 'แสดง _MENU_ รายการ',
+      info: 'แสดง _START_ ถึง _END_ จาก _TOTAL_ รายการ',
+      infoEmpty: 'แสดง 0 ถึง 0 จาก 0 รายการ',
+      infoFiltered: '(กรองจากทั้งหมด _MAX_ รายการ)',
+      loadingRecords: 'กำลังโหลดข้อมูล...',
+      zeroRecords: 'ไม่พบข้อมูลที่ตรงกับเงื่อนไข',
+      emptyTable: 'ไม่มีข้อมูลในตาราง',
+      paginate: {
+        first: 'หน้าแรก',
+        previous: 'ก่อนหน้า',
+        next: 'ถัดไป',
+        last: 'หน้าสุดท้าย'
+      },
+      aria: {
+        sortAscending: ': เรียงจากน้อยไปมาก',
+        sortDescending: ': เรียงจากมากไปน้อย'
+      }
     },
     pageLength: 25,
     dom: "<'row mb-2 align-items-center'<'col-sm-6'B><'col-sm-6'f>>" +
