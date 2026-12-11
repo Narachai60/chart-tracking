@@ -1,91 +1,96 @@
 <?php
-// ปิด error reporting แบบแสดงผลหน้าจอถ้ามันยัง 500 อยู่ เพื่อดู log แทน
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+// api/patient_lookup.php - ค้นหาข้อมูลผู้ป่วยในจาก HIS (PostgreSQL) และสถานะเดิมใน MySQL
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/app_helpers.php';
 
-require_once '../config/database.php';
-// ตรวจสอบว่าฟังก์ชัน requireLogin() มีอยู่จริงในไฟล์ database.php หรือไฟล์ที่ถูก include มาหรือไม่
-if (function_exists('requireLogin')) {
-    requireLogin();
-}
-
+requireApiLogin();
 header('Content-Type: application/json; charset=utf-8');
 
-$code = trim($_GET['code'] ?? '');
-if (!$code) {
-    echo json_encode(['success' => false, 'message' => 'กรุณาระบุรหัส AN หรือ HN']);
-    exit;
+$code = trim((string)($_GET['code'] ?? ''));
+if ($code === '') {
+    jsonError('กรุณาระบุรหัส AN หรือ HN', 400);
 }
 
 try {
-    // ตรวจสอบการเชื่อมต่อ
     if (!function_exists('getPGConn') || !function_exists('getMySQLConn')) {
-        throw new Exception("Database connection functions missing.");
+        throw new RuntimeException('Database connection functions missing.');
     }
 
-    $pg = getPGConn();
+    $pg    = getPGConn();
     $mysql = getMySQLConn();
 
-    // ค้นหาจาก AN ก่อน
-    $sql = "
-SELECT
-                a.an, a.hn, a.regdate as admit_date, a.dchdate as discharge_date,
-                w.name as ward_name,
-                d.name as doctor_name,
-                p.pname as title, p.fname as first_name, p.lname as last_name,
-                p.pname || p.fname || ' ' || p.lname as patient_name,
-                p.birthday as dob, p.mobile_phone_number as phone
-            FROM ovst v 
-	        left join ipt on ipt.an = v.an
-			 left join an_stat a on v.an = a.an
-            LEFT JOIN ward w ON a.ward = w.ward
-            LEFT JOIN ipt_doctor_list ON ipt_doctor_list.an = ipt.an  AND ipt_doctor_list.ipt_doctor_type_id = 1 
-            LEFT JOIN doctor d ON ipt_doctor_list.doctor = d.code
-            LEFT JOIN patient p ON a.hn = p.hn
-            WHERE a.an = ? 
-            LIMIT 1";
-            
-    $stmt = $pg->prepare($sql);
+    // ค้นหาจาก AN โดยตรงจาก an_stat (ไม่ต้อง join ovst)
+    $sqlAn = "
+        SELECT
+            a.an,
+            a.hn,
+            a.regdate AS admit_date,
+            a.dchdate AS discharge_date,
+            w.name AS ward_name,
+            d.name AS doctor_name,
+            p.pname AS title,
+            p.fname AS first_name,
+            p.lname AS last_name,
+            p.pname || p.fname || ' ' || p.lname AS patient_name,
+            p.birthday AS dob,
+            p.mobile_phone_number AS phone
+        FROM an_stat a
+        LEFT JOIN ipt ON ipt.an = a.an
+        LEFT JOIN ward w ON a.ward = w.ward
+        LEFT JOIN ipt_doctor_list ON ipt_doctor_list.an = a.an AND ipt_doctor_list.ipt_doctor_type_id = 1
+        LEFT JOIN doctor d ON ipt_doctor_list.doctor = d.code
+        LEFT JOIN patient p ON a.hn = p.hn
+        WHERE a.an = ?
+        LIMIT 1
+    ";
+
+    $stmt = $pg->prepare($sqlAn);
     $stmt->execute([$code]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     // ถ้าไม่พบ AN ให้ลองค้นจาก HN (เอาครั้งล่าสุด)
     if (!$row) {
-        $sql_hn = "SELECT
-                a.an, a.hn, a.regdate as admit_date, a.dchdate as discharge_date,
-                w.name as ward_name,
-                d.name as doctor_name,
-                p.pname as title, p.fname as first_name, p.lname as last_name,
-                p.pname || p.fname || ' ' || p.lname as patient_name,
-                p.birthday as dob, p.mobile_phone_number as phone
-            FROM ovst v 
-	        left join ipt on ipt.an = v.an
-			 left join an_stat a on v.an = a.an
+        $sqlHn = "
+            SELECT
+                a.an,
+                a.hn,
+                a.regdate AS admit_date,
+                a.dchdate AS discharge_date,
+                w.name AS ward_name,
+                d.name AS doctor_name,
+                p.pname AS title,
+                p.fname AS first_name,
+                p.lname AS last_name,
+                p.pname || p.fname || ' ' || p.lname AS patient_name,
+                p.birthday AS dob,
+                p.mobile_phone_number AS phone
+            FROM an_stat a
+            LEFT JOIN ipt ON ipt.an = a.an
             LEFT JOIN ward w ON a.ward = w.ward
-            LEFT JOIN ipt_doctor_list ON ipt_doctor_list.an = ipt.an  AND ipt_doctor_list.ipt_doctor_type_id = 1 
+            LEFT JOIN ipt_doctor_list ON ipt_doctor_list.an = a.an AND ipt_doctor_list.ipt_doctor_type_id = 1
             LEFT JOIN doctor d ON ipt_doctor_list.doctor = d.code
             LEFT JOIN patient p ON a.hn = p.hn
-            WHERE a.hn = ? 
-            ORDER BY a.regdate DESC 
-            LIMIT 1";
-        $stmt2 = $pg->prepare($sql_hn);
+            WHERE a.hn = ?
+            ORDER BY a.regdate DESC
+            LIMIT 1
+        ";
+        $stmt2 = $pg->prepare($sqlHn);
         $stmt2->execute([$code]);
         $row = $stmt2->fetch(PDO::FETCH_ASSOC);
     }
 
     if (!$row) {
-        echo json_encode(['success' => false, 'message' => "ไม่พบข้อมูลในระบบ HIS (AN/HN: $code)"]);
-        exit;
+        jsonError("ไม่พบข้อมูลในระบบ HIS (AN/HN: {$code})", 404);
     }
 
-    // ค้นข้อมูลจาก MySQL
+    // ค้นข้อมูลชาร์ทเดิมจาก MySQL
     $existing = null;
     try {
-        $existingStmt = $mysql->prepare("SELECT id, chart_status FROM chart_tracking WHERE an = ? LIMIT 1");
+        $existingStmt = $mysql->prepare('SELECT id, chart_status FROM chart_tracking WHERE an = ? LIMIT 1');
         $existingStmt->execute([$row['an']]);
-        $existing = $existingStmt->fetch(PDO::FETCH_ASSOC);
-    } catch (Exception $ex) {
-        // ถ้า MySQL พัง ให้ทำงานต่อได้แต่ไม่มีข้อมูลเดิม
+        $existing = $existingStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    } catch (\Throwable $ex) {
+        error_log('[patient_lookup:mysql] ' . $ex->getMessage());
     }
 
     echo json_encode([
@@ -98,14 +103,11 @@ SELECT
             'discharge_date' => $row['discharge_date'],
             'ward'           => $row['ward_name'],
             'doctor_name'    => $row['doctor_name'],
-            'existing_chart' => $existing ?: null
-        ]
+            'existing_chart' => $existing,
+        ],
     ], JSON_UNESCAPED_UNICODE);
 
-} catch (Exception $e) {
-    http_response_code(500); // บอก browser ว่าพังนะ
-    echo json_encode([
-        'success' => false,
-        'message' => 'Error: ' . $e->getMessage()
-    ]);
+} catch (\Throwable $e) {
+    error_log('[patient_lookup] ' . $e->getMessage());
+    jsonError('ไม่สามารถค้นหาข้อมูลผู้ป่วยได้ กรุณาลองใหม่อีกครั้ง', 500);
 }

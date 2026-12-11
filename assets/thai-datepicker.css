@@ -211,8 +211,8 @@
 
 .tdp-select:focus,
 .tdp-year-input:focus {
-  border-color: #0d6efd;
-  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.14);
+  border-color: var(--primary, #1a5276);
+  box-shadow: 0 0 0 3px var(--primary-ring, rgba(26, 82, 118, 0.16));
 }
 
 /* Weekdays */
@@ -258,8 +258,8 @@
 }
 
 .tdp-day:hover {
-  background-color: #eff6ff;
-  color: #0d6efd;
+  background-color: var(--primary-soft, #e8f1f8);
+  color: var(--primary, #1a5276);
 }
 
 .tdp-day.tdp-other-month {
@@ -272,17 +272,17 @@
 }
 
 .tdp-day.tdp-today {
-  border: 1.5px solid #93c5fd;
-  color: #0d6efd;
+  border: 1.5px solid var(--primary-light, #2980b9);
+  color: var(--primary, #1a5276);
   font-weight: 700;
 }
 
 .tdp-day.tdp-selected {
-  background-color: #0d6efd !important;
+  background-color: var(--primary, #1a5276) !important;
   color: #ffffff !important;
   font-weight: 700;
-  border-color: #0d6efd !important;
-  box-shadow: 0 4px 10px rgba(13, 110, 253, 0.32);
+  border-color: var(--primary, #1a5276) !important;
+  box-shadow: 0 4px 10px rgba(26, 82, 118, 0.28);
 }
 
 /* Footer */
@@ -298,10 +298,10 @@
 .tdp-today-btn {
   flex: 1;
   height: 36px;
-  border: 1.5px solid #0d6efd;
+  border: 1.5px solid var(--primary, #1a5276);
   border-radius: 10px;
   background: #ffffff;
-  color: #0d6efd;
+  color: var(--primary, #1a5276);
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -315,7 +315,7 @@
 }
 
 .tdp-today-btn:hover {
-  background: #eff6ff;
+  background: var(--primary-soft, #e8f1f8);
 }
 
 .tdp-today-btn svg {

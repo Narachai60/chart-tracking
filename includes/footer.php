@@ -1,7 +1,7 @@
-</div><!-- end page-content -->
+  </main><!-- end page-content -->
 </div><!-- end main-content -->
 
-<!-- Scripts -->
+<!-- Scripts (Single jQuery 3.7.1) -->
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <!-- DataTables -->
@@ -17,33 +17,65 @@
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <!-- Thai Buddhist Date Picker -->
-<script src="assets/thai-datepicker.js?v=1"></script>
-<!-- Highcharts -->
+<script src="assets/thai-datepicker.js?v=2"></script>
 
 <script>
-// Global DataTable defaults (Thai)
-$.extend(true, $.fn.dataTable.defaults, {
-  language: {
-    url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/th.json'
-  },
-  pageLength: 25,
-  dom: "<'row mb-2'<'col-sm-6'B><'col-sm-6'f>>" +
-       "<'row'<'col-sm-12'tr>>" +
-       "<'row mt-2'<'col-sm-5'i><'col-sm-7'p>>",
-  buttons: [
-    { extend: 'excel', text: '<i class="bi bi-file-earmark-excel me-1"></i>Excel', className: 'btn-sm btn-success' },
-    { extend: 'print', text: '<i class="bi bi-printer me-1"></i>พิมพ์', className: 'btn-sm btn-secondary' }
-  ]
+// Mobile sidebar drawer toggle with backdrop
+function toggleSidebar(force) {
+  const sidebar  = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  if (!sidebar) return;
+  const open = typeof force === 'boolean' ? force : !sidebar.classList.contains('show');
+  sidebar.classList.toggle('show', open);
+  if (backdrop) backdrop.classList.toggle('show', open);
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') toggleSidebar(false);
 });
+
+// Shared HTML escaping helper for dynamic templates
+window.escapeHtml = function (str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+};
+
+// Auto-attach CSRF token to all jQuery AJAX requests
+$.ajaxSetup({
+  headers: {
+    'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || ''
+  }
+});
+
+// Global DataTable defaults (Thai)
+if ($.fn.dataTable) {
+  $.extend(true, $.fn.dataTable.defaults, {
+    language: {
+      url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/th.json'
+    },
+    pageLength: 25,
+    dom: "<'row mb-2 align-items-center'<'col-sm-6'B><'col-sm-6'f>>" +
+         "<'row'<'col-sm-12'tr>>" +
+         "<'row mt-2 align-items-center'<'col-sm-5'i><'col-sm-7'p>>",
+    buttons: [
+      { extend: 'excel', text: '<i class="bi bi-file-earmark-excel me-1"></i>Excel', className: 'btn-sm btn-success' },
+      { extend: 'print', text: '<i class="bi bi-printer me-1"></i>พิมพ์', className: 'btn-sm btn-secondary' }
+    ]
+  });
+}
 
 // Global Select2 defaults
-$.fn.select2.defaults.set('theme', 'bootstrap-5');
-$.fn.select2.defaults.set('language', 'th');
-
-// Auto-init select2
-$(document).ready(function(){
-  $('select.select2').select2({ width: '100%' });
-});
+if ($.fn.select2) {
+  $.fn.select2.defaults.set('theme', 'bootstrap-5');
+  $.fn.select2.defaults.set('language', 'th');
+  $(document).ready(function () {
+    $('select.select2').select2({ width: '100%' });
+  });
+}
 </script>
 
 <?php if (isset($extraScripts)) echo $extraScripts; ?>
