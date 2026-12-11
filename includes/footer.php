@@ -1,0 +1,49 @@
+</div><!-- end page-content -->
+</div><!-- end main-content -->
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- DataTables -->
+<script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/2.0.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.0.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.0.2/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.0.2/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.0.2/js/buttons.print.min.js"></script>
+<!-- Select2 -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<!-- Highcharts -->
+
+<script>
+// Global DataTable defaults (Thai)
+$.extend(true, $.fn.dataTable.defaults, {
+  language: {
+    url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/th.json'
+  },
+  pageLength: 25,
+  dom: "<'row mb-2'<'col-sm-6'B><'col-sm-6'f>>" +
+       "<'row'<'col-sm-12'tr>>" +
+       "<'row mt-2'<'col-sm-5'i><'col-sm-7'p>>",
+  buttons: [
+    { extend: 'excel', text: '<i class="bi bi-file-earmark-excel me-1"></i>Excel', className: 'btn-sm btn-success' },
+    { extend: 'print', text: '<i class="bi bi-printer me-1"></i>พิมพ์', className: 'btn-sm btn-secondary' }
+  ]
+});
+
+// Global Select2 defaults
+$.fn.select2.defaults.set('theme', 'bootstrap-5');
+$.fn.select2.defaults.set('language', 'th');
+
+// Auto-init select2
+$(document).ready(function(){
+  $('select.select2').select2({ width: '100%' });
+});
+</script>
+
+<?php if (isset($extraScripts)) echo $extraScripts; ?>
+</body>
+</html>
