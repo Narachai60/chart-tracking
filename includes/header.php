@@ -19,6 +19,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css">
 <!-- Google Font Sarabun -->
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- Thai Buddhist Date Picker -->
+<link rel="stylesheet" href="assets/thai-datepicker.css?v=1">
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <style>
 :root {

@@ -28,6 +28,7 @@ if (function_exists('requireLogin')) requireLogin();
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/thai-datepicker.css?v=1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
 /* ── Reset ── */
@@ -959,6 +960,7 @@ tbody td.right  { text-align: right; }
 
 </div><!-- /page-wrap -->
 
+<script src="assets/thai-datepicker.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -1079,7 +1081,8 @@ tbody td.right  { text-align: right; }
     } else if (currentMode === 'range') {
       const f = document.getElementById('date-from').value;
       const t = document.getElementById('date-to').value;
-      if (f || t) chips.push({ label: 'ช่วงวันที่', value: (f || '?') + ' ถึง ' + (t || '?') });
+      const fmtBE = v => (window.ThaiDatePicker ? window.ThaiDatePicker.formatBE(v) : v);
+      if (f || t) chips.push({ label: 'ช่วงวันที่', value: (f ? fmtBE(f) : '?') + ' ถึง ' + (t ? fmtBE(t) : '?') });
     }
 
     el.innerHTML = chips.map(c =>
@@ -1116,7 +1119,7 @@ tbody td.right  { text-align: right; }
   /* ─── Date range presets ─── */
   function setRangePreset(preset) {
     const now    = new Date();
-    const toISO  = d => d.toISOString().slice(0,10);
+    const toISO  = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     let from, to;
     if (preset === 'this-month') {
       from = new Date(now.getFullYear(), now.getMonth(), 1);

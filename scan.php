@@ -313,7 +313,7 @@ include 'includes/header.php';
                         <i class="bi bi-info-circle text-primary"></i>
                         <span style="font-size:.85rem;">
                             จะบันทึกการดำเนินการ: <strong id="actionPreview" class="text-primary">รับชาร์ท</strong>
-                            &nbsp;|&nbsp; วันที่: <strong id="datePreview"><?php echo date('d/m/Y'); ?></strong>
+                            &nbsp;|&nbsp; วันที่: <strong id="datePreview"><?php echo date('d/m/') . (date('Y') + 543); ?></strong>
                         </span>
                     </div>
                 </div>
@@ -409,7 +409,7 @@ function updateDatePreview() {
     const d = $('#actionDate').val();
     if (d) {
         const [y, m, day] = d.split('-');
-        $('#datePreview').text(`${day}/${m}/${y}`);
+        $('#datePreview').text(`${day}/${m}/${parseInt(y, 10) + 543}`);
     }
 }
 
